@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Margin Health Calculator | Armen Minas</title>
+    <style>
+        :root { --primary: #004d40; --secondary: #00796b; --accent: #ffc107; --text: #333; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { color: var(--primary); text-align: center; margin-bottom: 10px; }
+        p.subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        .input-section, .results-section { padding: 20px; border-radius: 8px; }
+        .input-section { background: #e0f2f1; }
+        .results-section { background: #fff; border: 2px solid var(--primary); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 0.9em; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 1em; }
+        .result-item { margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .result-label { font-size: 0.85em; color: #666; }
+        .result-value { font-size: 1.25em; font-weight: bold; color: var(--primary); }
+        .highlight { background: var(--accent); padding: 15px; border-radius: 8px; text-align: center; margin-top: 20px; }
+        .highlight .result-value { color: #000; font-size: 1.5em; }
+        .footer { text-align: center; margin-top: 30px; font-size: 0.8em; color: #999; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Margin Health Calculator</h1>
+    <p class="subtitle">Адаптированная методология Parakeeto & Armen Minas</p>
+
+    <div class="grid">
+        <div class="input-section">
+            <h3>Ввод данных</h3>
+            <div class="form-group">
+                <label>Кол-во производственных сотрудников</label>
+                <input type="number" id="staff" value="10" oninput="calculate()">
+            </div>
+            <div class="form-group">
+                <label>Ср. ФОТ на сотрудника (₽/мес с налогами)</label>
+                <input type="number" id="salary" value="150000" oninput="calculate()">
+            </div>
+            <div class="form-group">
+                <label>Текущий Коэффициент загрузки (%)</label>
+                <input type="number" id="utilization" value="45" oninput="calculate()">
+            </div>
+            <div class="form-group">
+                <label>Ср. ставка часа для клиента (₽/час)</label>
+                <input type="number" id="abr" value="3500" oninput="calculate()">
+            </div>
+            <p style="font-size: 0.8em; color: #555;">* Валовой фонд времени: 2080 ч/год </p>
+        </div>
+
+        <div class="results-section">
+            <h3>Текущие показатели</h3>
+            <div class="result-item">
+                <div class="result-label">Валовой доход агентства (AGI) в год</div>
+                <div class="result-value" id="agi">0 ₽</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Себестоимость часа (Cost per Hour)</div>
+                <div class="result-value" id="cph">0 ₽</div>
+                <small>Бенчмарк: &lt; 40% от ставки </small>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Текущая производственная маржа</div>
+                <div class="result-value" id="margin">0%</div>
+                <small>Цель: 50% - 70% </small>
+            </div>
+
+            <div class="highlight">
+                <div class="result-label">📈 Потенциал роста прибыли (при загрузке 60%)</div>
+                <div class="result-value" id="potential">0 ₽ / мес</div>
+                <small>Это деньги, которые вы теряете прямо сейчас</small>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        © 2026 Armen Minas | Стратегия прибыльности проектных команд
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const staff = parseFloat(document.getElementById('staff').value) || 0;
+        const salary = parseFloat(document.getElementById('salary').value) || 0;
+        const utilization = (parseFloat(document.getElementById('utilization').value) || 0) / 100;
+        const abr = parseFloat(document.getElementById('abr').value) || 0;
+        const grossCapacityPerYear = 2080; // 
+
+        // 1. AGI (Валовой доход)
+        const totalHours = staff * grossCapacityPerYear * utilization;
+        const agiYear = totalHours * abr;
+        document.getElementById('agi').innerText = agiYear.toLocaleString() + ' ₽';
+
+        // 2. Cost Per Hour
+        const totalAnnualLabor = salary * 12 * staff;
+        const cph = totalAnnualLabor / (staff * grossCapacityPerYear);
+        document.getElementById('cph').innerText = Math.round(cph).toLocaleString() + ' ₽';
+
+        // 3. Margin
+        const deliveryProfit = agiYear - totalAnnualLabor;
+        const margin = agiYear > 0 ? (deliveryProfit / agiYear) * 100 : 0;
+        document.getElementById('margin').innerText = Math.round(margin) + '%';
+
+        // 4. Potential (target 60% utilization) 
+        const targetUtilization = 0.60;
+        const potentialHoursYear = staff * grossCapacityPerYear * (targetUtilization - utilization);
+        const potentialMoneyYear = potentialHoursYear * abr;
+        const potentialMonth = potentialMoneyYear / 12;
+
+        document.getElementById('potential').innerText = (potentialMonth > 0 ? Math.round(potentialMonth).toLocaleString() : 0) + ' ₽ / мес';
+    }
+    window.onload = calculate;
+</script>
+
+</body>
+</html>
